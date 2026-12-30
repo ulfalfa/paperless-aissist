@@ -148,6 +148,11 @@ func (idx *Indexer) Query(
 					args.MaxDocs = 10
 				}
 
+				if rewritten, rwErr := rewriteQuery(oc, chatModel, history, question, args.Query); rwErr != nil {
+					logger.Warn("RAG: query rewrite failed, using original query", rwErr.Error())
+				} else {
+					args.Query = rewritten
+				}
 				hits, searchErr := idx.hybridSearch(oc, pc, embedModel, args.Query, args.MaxDocs, args.SortBy)
 				if searchErr != nil {
 					text = fmt.Sprintf("error searching index: %v", searchErr)
