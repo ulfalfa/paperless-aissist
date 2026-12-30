@@ -1,3 +1,9 @@
+# [0.33.0](https://github.com/ulfalfa/paperless-aissist/compare/v0.32.0...v0.33.0) (2026-12-30)
+
+### Features
+
+* adopt Steinberg Apps design system ([b2e4a4c](https://github.com/ulfalfa/paperless-aissist/commit/b2e4a4c3809e8566a5d2e3ad8d09526c225bc723))
+
 # [0.32.0](https://github.com/ulfalfa/paperless-aissist/compare/v0.31.2...v0.32.0) (2026-12-30)
 
 ### Bug Fixes
