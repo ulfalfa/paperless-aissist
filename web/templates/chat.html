@@ -16,7 +16,7 @@
   </div>
 
   <!-- Input area -->
-  <div style="border-top: 1px solid var(--app-border); padding-top: 1rem;">
+  <div style="border-top: 1px solid var(--separator); padding-top: 1rem;">
     <form id="chat-form"
           hx-post="/ui/chat"
           hx-target="#chat-messages"
@@ -59,32 +59,32 @@
   .chat-bubble {
     max-width: 78%;
     padding: 0.65rem 1rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     line-height: 1.6;
     word-wrap: break-word;
     font-size: 0.9rem;
   }
   .chat-bubble-user {
-    background: var(--app-amber);
-    color: #111318;
+    background: var(--accent);
+    color: var(--on-accent);
     font-weight: 500;
     margin-left: auto;
     border-bottom-right-radius: 0.2rem;
   }
   .chat-bubble-assistant {
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    color: var(--app-text);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    color: var(--foreground);
     margin-right: auto;
     margin-top: 0.4rem;
     border-bottom-left-radius: 0.2rem;
-    border-left: 2px solid var(--app-amber);
+    border-left: 2px solid var(--accent);
   }
   .chat-markdown > *:first-child { margin-top: 0; }
   .chat-markdown > *:last-child { margin-bottom: 0; }
   .chat-markdown p { margin: 0.4rem 0; }
   .chat-markdown ul, .chat-markdown ol { margin: 0.4rem 0; padding-left: 1.4rem; }
-  .chat-markdown code { font-size: 0.85em; font-family: 'IBM Plex Mono', monospace; }
+  .chat-markdown code { font-size: 0.85em; font-family: var(--font-mono); }
   .chat-markdown pre { margin: 0.5rem 0; }
   .chat-markdown h1, .chat-markdown h2, .chat-markdown h3 { margin: 0.6rem 0 0.3rem; font-size: 1em; font-weight: 700; }
 </style>

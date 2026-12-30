@@ -1,13 +1,10 @@
 {{define "layout.html"}}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>paperless-aissist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css">
   <script src="https://unpkg.com/htmx.org@2.0.3"></script>
@@ -61,93 +58,108 @@
     });
   </script>
   <style>
-    /* ── Tokens ── */
+    /* ── Tokens (Steinberg Apps design system) ── */
     :root {
-      --app-bg:         #111318;
-      --app-surface:    #191c24;
-      --app-surface-hi: #1f2330;
-      --app-border:     #262b38;
-      --app-text:       #cdd5e0;
-      --app-muted:      #5c6370;
-      --app-amber:      #f5a623;
-      --app-amber-dim:  rgba(245, 166, 35, 0.10);
-      --app-amber-glow: rgba(245, 166, 35, 0.20);
-      --app-sidebar-bg: #0d0f14;
-      --app-red:        #ef4444;
-      --app-green:      #22c55e;
-
-      /* PicoCSS overrides */
-      --pico-font-family:                    'IBM Plex Sans', system-ui, sans-serif;
-      --pico-background-color:               var(--app-bg);
-      --pico-color:                          var(--app-text);
-      --pico-muted-color:                    var(--app-muted);
-      --pico-muted-border-color:             var(--app-border);
-      --pico-primary:                        var(--app-amber);
-      --pico-primary-hover:                  #e09515;
-      --pico-primary-focus:                  var(--app-amber-glow);
-      --pico-primary-inverse:                #111318;
-      --pico-primary-background:             var(--app-amber);
-      --pico-card-background-color:          var(--app-surface);
-      --pico-card-border-color:              var(--app-border);
-      --pico-card-sectioning-background-color: var(--app-surface-hi);
-      --pico-form-element-background-color:  var(--app-surface);
-      --pico-form-element-border-color:      var(--app-border);
-      --pico-form-element-active-border-color: var(--app-amber);
-      --pico-form-element-color:             var(--app-text);
-      --pico-form-element-placeholder-color: var(--app-muted);
-      --pico-form-element-focus-color:       var(--app-amber);
-      --pico-switch-background-color:        var(--app-border);
-      --pico-switch-checked-background-color: var(--app-amber);
-      --pico-table-border-color:             var(--app-border);
-      --pico-ins-color:                      var(--app-green);
-      --pico-del-color:                      var(--app-red);
-      --pico-code-background-color:          var(--app-sidebar-bg);
+      color-scheme: light dark;
+      --background: #f4ede1; --surface: #fbf7ef; --sunken: #efe6d6; --foreground: #2b2118;
+      --muted: #6f604b; --separator: #e0d4bf; --fill: #e6d9c1;
+      --accent: #a8431f; --on-accent: #ffffff; --accent-tint: rgba(168,67,31,0.12);
+      --positive: #2f6b3a; --negative: #b3261e; --warning: #9a5200;
+      --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-full: 9999px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #17110d; --surface: #1d1612; --sunken: #1d1612; --foreground: #f0e6da;
+        --muted: #a39080; --separator: #2e231b; --fill: #2a1f18;
+        --accent: #e0714a; --on-accent: #1a0f09; --accent-tint: rgba(224,113,74,0.18);
+        --positive: #6fcf84; --negative: #ff7a6e; --warning: #f0a53a;
+      }
+    }
+    :root {
+      /* PicoCSS bridge */
+      --pico-font-family: var(--font-sans);
+      --pico-background-color: var(--background);
+      --pico-color: var(--foreground);
+      --pico-muted-color: var(--muted);
+      --pico-muted-border-color: var(--separator);
+      --pico-primary: var(--accent);
+      --pico-primary-hover: var(--accent);
+      --pico-primary-focus: var(--accent-tint);
+      --pico-primary-inverse: var(--on-accent);
+      --pico-primary-background: var(--accent);
+      --pico-primary-hover-background: var(--accent);
+      --pico-primary-border: var(--accent);
+      --pico-primary-underline: var(--accent);
+      --pico-border-radius: var(--radius-md);
+      --pico-card-background-color: var(--surface);
+      --pico-card-border-color: var(--separator);
+      --pico-card-sectioning-background-color: var(--fill);
+      --pico-card-sectionning-background-color: var(--fill);
+      --pico-form-element-background-color: var(--surface);
+      --pico-form-element-border-color: var(--separator);
+      --pico-form-element-active-border-color: var(--accent);
+      --pico-form-element-focus-color: var(--accent);
+      --pico-form-element-color: var(--foreground);
+      --pico-form-element-placeholder-color: var(--muted);
+      --pico-switch-background-color: var(--separator);
+      --pico-switch-checked-background-color: var(--accent);
+      --pico-table-border-color: var(--separator);
+      --pico-ins-color: var(--positive);
+      --pico-del-color: var(--negative);
+      --pico-code-background-color: var(--sunken);
     }
 
     /* ── Base ── */
     body {
       margin: 0;
-      background: var(--app-bg);
-      color: var(--app-text);
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
     }
     code, kbd, pre, samp, .mono {
-      font-family: 'IBM Plex Mono', 'Courier New', monospace;
+      font-family: var(--font-mono);
     }
-    a { color: var(--app-amber); }
-    a:hover { color: #e09515; }
+    a { color: var(--accent); }
+    a:hover { text-decoration: underline; }
 
     /* ── Page headings ── */
     h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.6rem;
+      font-family: var(--font-serif);
+      font-weight: 600;
       letter-spacing: 0.01em;
       margin-bottom: 1.5rem;
       padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--app-border);
-      color: var(--app-text);
+      border-bottom: 1px solid var(--separator);
+      color: var(--foreground);
     }
     h3 {
-      font-size: 0.95rem;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
       font-weight: 600;
-      color: var(--app-text);
+      color: var(--foreground);
     }
 
     /* ── Article cards ── */
     article {
-      background: var(--app-surface);
-      border-color: var(--app-border);
-      border-left: 3px solid var(--app-amber);
+      background: var(--surface);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-lg);
+      box-shadow: none;
       padding: 0;
+      overflow: hidden;
     }
     article > header {
       font-size: 0.68rem !important;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      font-family: 'IBM Plex Mono', monospace;
-      color: var(--app-muted) !important;
-      border-bottom-color: var(--app-border);
+      font-family: var(--font-mono);
+      color: var(--muted) !important;
+      border-bottom-color: var(--separator);
       padding: 0.65rem 1rem;
     }
     article > *:not(header) {
@@ -166,6 +178,8 @@
       font-weight: 500;
     }
     button, [type="submit"], [type="button"], [type="reset"] {
+      border-radius: var(--radius-full);
+      padding-left: 1.1rem; padding-right: 1.1rem;
       font-size: 0.875rem;
       font-weight: 500;
     }
@@ -176,25 +190,26 @@
     /* ── Sidebar ── */
     .sidebar {
       width: 210px; min-width: 210px;
-      background: var(--app-sidebar-bg);
-      border-right: 1px solid var(--app-border);
+      background: var(--sunken);
+      border-right: 1px solid var(--separator);
       display: flex; flex-direction: column;
       position: fixed; top: 0; left: 0; height: 100vh;
       padding: 0; z-index: 200;
       transition: left 0.25s ease;
     }
     .sidebar-brand {
-      color: var(--app-text);
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-family: var(--font-serif);
+      color: var(--foreground);
+      font-weight: 600;
+      font-size: 1.2rem;
       padding: 1.25rem 1.25rem 1rem;
-      border-bottom: 1px solid var(--app-border);
+      border-bottom: 1px solid var(--separator);
       letter-spacing: 0.02em;
     }
-    .sidebar-brand strong { color: var(--app-amber); }
+    .sidebar-brand strong { color: var(--accent); }
     .sidebar-brand small {
       display: block; font-weight: 400; font-size: 0.68rem;
-      color: var(--app-muted); margin-top: 0.15rem; letter-spacing: 0.03em;
+      color: var(--muted); margin-top: 0.15rem; letter-spacing: 0.03em;
       text-transform: uppercase;
     }
     .sidebar nav { padding: 0.5rem 0; flex: 1; }
@@ -203,32 +218,31 @@
       font-size: 0.65rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--app-muted);
+      color: var(--muted);
       font-weight: 600;
-      font-family: 'IBM Plex Mono', monospace;
-      border-top: 1px solid var(--app-border);
+      font-family: var(--font-mono);
+      border-top: 1px solid var(--separator);
       margin-top: 0.25rem;
     }
     .sidebar nav a {
       display: flex; align-items: center; gap: 0.7rem;
       padding: 0.6rem 1.25rem;
-      color: var(--app-muted);
+      color: var(--muted);
       text-decoration: none;
       font-size: 0.875rem;
       font-weight: 500;
       transition: background 0.1s, color 0.1s;
-      border-left: 2px solid transparent;
-      margin: 0 0 1px;
+      border-radius: var(--radius-md);
+      margin: 0 0.5rem 2px;
     }
     .sidebar nav a:hover {
-      background: rgba(255,255,255,0.04);
-      color: var(--app-text);
-      border-left-color: rgba(245, 166, 35, 0.35);
+      background: var(--fill);
+      color: var(--foreground);
+
     }
     .sidebar nav a.active {
-      background: var(--app-amber-dim);
-      color: var(--app-amber);
-      border-left-color: var(--app-amber);
+      background: var(--fill);
+      color: var(--foreground);
       font-weight: 600;
     }
     .sidebar nav a svg { flex-shrink: 0; opacity: 0.7; }
@@ -239,7 +253,7 @@
     .sidebar-overlay {
       display: none;
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.5);
       z-index: 199;
     }
     .sidebar-overlay.open { display: block; }
@@ -248,16 +262,16 @@
     .mobile-topbar {
       display: none;
       align-items: center; gap: 0.75rem;
-      background: var(--app-sidebar-bg);
-      border-bottom: 1px solid var(--app-border);
-      color: var(--app-text); padding: 0.75rem 1rem;
+      background: var(--sunken);
+      border-bottom: 1px solid var(--separator);
+      color: var(--foreground); padding: 0.75rem 1rem;
       position: sticky; top: 0; z-index: 100;
       margin: -1rem -1rem 1rem;
     }
-    .mobile-topbar-brand { font-weight: 700; font-size: 0.9rem; flex: 1; color: var(--app-amber); }
+    .mobile-topbar-brand { font-weight: 700; font-size: 0.9rem; flex: 1; color: var(--accent); }
     .hamburger {
       background: transparent; border: none; cursor: pointer;
-      color: var(--app-muted); padding: 0.25rem; display: flex; align-items: center;
+      color: var(--muted); padding: 0.25rem; display: flex; align-items: center;
     }
 
     /* ── Main ── */
@@ -271,22 +285,22 @@
 
     /* ── Utilities ── */
     .flash {
-      background: rgba(34, 197, 94, 0.12);
-      color: var(--app-green);
-      border: 1px solid rgba(34, 197, 94, 0.25);
+      background: color-mix(in srgb, var(--positive) 12%, transparent);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 30%, transparent);
       padding: 0.5rem 1rem; border-radius: 6px; margin-bottom: 1rem;
       font-size: 0.9rem;
     }
     .error-msg {
-      background: rgba(239, 68, 68, 0.12);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: color-mix(in srgb, var(--negative) 12%, transparent);
+      color: var(--negative);
+      border: 1px solid color-mix(in srgb, var(--negative) 30%, transparent);
       padding: 0.5rem 1rem; border-radius: 6px; margin-bottom: 1rem;
       font-size: 0.9rem;
     }
-    .log-info { color: var(--app-text); }
-    .log-warn { color: #fb923c; }
-    .log-error { color: #f87171; }
+    .log-info { color: var(--foreground); }
+    .log-warn { color: var(--warning); }
+    .log-error { color: var(--negative); }
     .htmx-indicator { display: none; }
     .htmx-request > .htmx-indicator,
     .htmx-request.htmx-indicator { display: inline-block; }
@@ -295,37 +309,37 @@
 
     /* ── Tagify dark ── */
     .tagify {
-      --tag-bg: rgba(245, 166, 35, 0.15);
-      --tag-text-color: var(--app-amber);
-      --tag-border-color: rgba(245, 166, 35, 0.3);
-      --tag-remove-btn-color: var(--app-amber);
-      --tags-focus-border-color: var(--app-amber);
-      --input-color: var(--app-text);
-      border: 1px solid var(--app-border);
+      --tag-bg: var(--accent-tint);
+      --tag-text-color: var(--accent);
+      --tag-border-color: var(--accent);
+      --tag-remove-btn-color: var(--accent);
+      --tags-focus-border-color: var(--accent);
+      --input-color: var(--foreground);
+      border: 1px solid var(--separator);
       border-radius: var(--pico-border-radius);
-      background: var(--app-surface);
+      background: var(--surface);
       padding: 0.25rem 0.5rem; width: 100%; box-sizing: border-box;
     }
-    .tagify:focus-within { border-color: var(--app-amber); box-shadow: 0 0 0 3px var(--app-amber-glow); }
+    .tagify:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
     label:has(.tagify) { margin-bottom: var(--pico-spacing); }
-    .tagify__dropdown { background: var(--app-surface-hi); border-color: var(--app-border); }
-    .tagify__dropdown__item { color: var(--app-text); }
-    .tagify__dropdown__item--active { background: var(--app-amber-dim); color: var(--app-amber); }
+    .tagify__dropdown { background: var(--fill); border-color: var(--separator); }
+    .tagify__dropdown__item { color: var(--foreground); }
+    .tagify__dropdown__item--active { background: var(--accent-tint); color: var(--accent); }
 
     /* ── Doc reference links ── */
-    .doc-ref-link { color: var(--app-amber); text-decoration: underline dotted; text-underline-offset: 2px; }
+    .doc-ref-link { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 2px; }
     .doc-ref-link:hover { text-decoration: underline; }
 
     /* ── Sidebar footer ── */
     .sidebar-footer {
       padding: 0.75rem 1rem;
-      border-top: 1px solid var(--app-border);
+      border-top: 1px solid var(--separator);
     }
     .sidebar-footer button {
       width: 100%;
       background: transparent;
-      border: 1px solid var(--app-border);
-      color: var(--app-muted);
+      border: 1px solid var(--separator);
+      color: var(--muted);
       font-size: 0.8rem;
       padding: 0.4rem 0.75rem;
       cursor: pointer;
@@ -335,14 +349,14 @@
       margin-bottom: 0.5rem;
     }
     .sidebar-footer button:hover {
-      border-color: var(--app-muted);
-      color: var(--app-text);
+      border-color: var(--muted);
+      color: var(--foreground);
     }
     .sidebar-version {
       text-align: center;
-      color: var(--app-muted);
+      color: var(--muted);
       font-size: 0.68rem;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       opacity: 0.6;
     }
 
