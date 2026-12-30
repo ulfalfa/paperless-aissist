@@ -153,7 +153,7 @@ func (idx *Indexer) Query(
 				} else {
 					args.Query = rewritten
 				}
-				hits, searchErr := idx.hybridSearch(oc, pc, embedModel, args.Query, args.MaxDocs, args.SortBy)
+				hits, searchErr := idx.hybridSearch(context.Background(), oc, pc, embedModel, args.Query, args.MaxDocs, args.SortBy)
 				if searchErr != nil {
 					text = fmt.Sprintf("error searching index: %v", searchErr)
 					errStr = searchErr.Error()
@@ -495,12 +495,12 @@ func appendUniqueSources(existing, extra []types.ChatSource) []types.ChatSource 
 // hybridSearch runs vector search (filtered by minSimilarity) and paperless
 // keyword search, fuses both rankings with RRF and optionally re-sorts by date.
 // A keyword-search failure degrades to vector-only and is logged.
-func (idx *Indexer) hybridSearch(oc *openai.Client, pc *paperless.Client, embedModel, query string, limit int, sortBy string) ([]hit, error) {
+func (idx *Indexer) hybridSearch(ctx context.Context, oc *openai.Client, pc *paperless.Client, embedModel, query string, limit int, sortBy string) ([]hit, error) {
 	emb, err := oc.Embed(embedModel, query)
 	if err != nil {
 		return nil, fmt.Errorf("embed query: %w", err)
 	}
-	results, err := idx.store.Search(context.Background(), emb, limit)
+	results, err := idx.store.Search(ctx, emb, limit)
 	if err != nil {
 		return nil, fmt.Errorf("vector search: %w", err)
 	}
