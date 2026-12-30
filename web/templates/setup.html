@@ -1,12 +1,65 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Setup — paperless-aissist</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
-    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    /* ── Tokens (Steinberg Apps design system) ── */
+    :root {
+      color-scheme: light dark;
+      --background: #f4ede1; --surface: #fbf7ef; --sunken: #efe6d6; --foreground: #2b2118;
+      --muted: #6f604b; --separator: #e0d4bf; --fill: #e6d9c1;
+      --accent: #a8431f; --on-accent: #ffffff; --accent-tint: rgba(168,67,31,0.12);
+      --positive: #2f6b3a; --negative: #b3261e; --warning: #9a5200;
+      --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-full: 9999px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #17110d; --surface: #1d1612; --sunken: #1d1612; --foreground: #f0e6da;
+        --muted: #a39080; --separator: #2e231b; --fill: #2a1f18;
+        --accent: #e0714a; --on-accent: #1a0f09; --accent-tint: rgba(224,113,74,0.18);
+        --positive: #6fcf84; --negative: #ff7a6e; --warning: #f0a53a;
+      }
+    }
+    :root {
+      /* PicoCSS bridge */
+      --pico-font-family: var(--font-sans);
+      --pico-background-color: var(--background);
+      --pico-color: var(--foreground);
+      --pico-muted-color: var(--muted);
+      --pico-muted-border-color: var(--separator);
+      --pico-primary: var(--accent);
+      --pico-primary-hover: var(--accent);
+      --pico-primary-focus: var(--accent-tint);
+      --pico-primary-inverse: var(--on-accent);
+      --pico-primary-background: var(--accent);
+      --pico-primary-hover-background: var(--accent);
+      --pico-primary-border: var(--accent);
+      --pico-primary-underline: var(--accent);
+      --pico-border-radius: var(--radius-md);
+      --pico-card-background-color: var(--surface);
+      --pico-card-border-color: var(--separator);
+      --pico-card-sectioning-background-color: var(--fill);
+      --pico-card-sectionning-background-color: var(--fill);
+      --pico-form-element-background-color: var(--surface);
+      --pico-form-element-border-color: var(--separator);
+      --pico-form-element-active-border-color: var(--accent);
+      --pico-form-element-focus-color: var(--accent);
+      --pico-form-element-color: var(--foreground);
+      --pico-form-element-placeholder-color: var(--muted);
+      --pico-switch-background-color: var(--separator);
+      --pico-switch-checked-background-color: var(--accent);
+      --pico-table-border-color: var(--separator);
+      --pico-ins-color: var(--positive);
+      --pico-del-color: var(--negative);
+      --pico-code-background-color: var(--sunken);
+    }
+    body { background: var(--background); color: var(--foreground); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
     main { width: 100%; max-width: 400px; padding: 2rem; }
     h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
     .subtitle { color: var(--pico-muted-color); margin-bottom: 2rem; font-size: 0.9rem; }

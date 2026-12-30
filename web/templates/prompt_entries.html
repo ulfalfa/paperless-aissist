@@ -94,21 +94,21 @@
   <details class="prompt-entry prompt-entry-tool" {{if .IsLast}}open{{end}}>
     <summary class="prompt-summary">
       <span class="prompt-badge prompt-badge-round">Round {{.Round}}</span>
-      <span style="color: #d97706; font-weight: 600;">⚙ {{.ToolName}}</span>
+      <span style="color: var(--warning); font-weight: 600;">⚙ {{.ToolName}}</span>
       <span class="prompt-timing">{{printf "%.0f" .DurationMs}}ms</span>
       <span class="prompt-ts">{{.Timestamp}}</span>
       {{if .ToolError}}
-      <span style="margin-left:auto; color:#dc2626; font-size:0.85rem; font-weight:600;">✗ Error</span>
+      <span style="margin-left:auto; color:var(--negative); font-size:0.85rem; font-weight:600;">✗ Error</span>
       {{end}}
     </summary>
     <div class="prompt-messages">
       <div style="border-radius: 6px; overflow: hidden; border: 1px solid var(--pico-muted-border-color);">
-        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:0.2rem 0.6rem; background: #f3f4f6; color:#374151;">Args</div>
+        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:0.2rem 0.6rem; background: var(--fill); color:var(--foreground);">Args</div>
         <pre class="prompt-pre">{{.ToolArgs}}</pre>
       </div>
       {{if .ToolError}}
-      <div style="border-radius: 6px; overflow: hidden; border: 1px solid #fecaca; margin-top:0.5rem;">
-        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:0.2rem 0.6rem; background: #fee2e2; color:#dc2626;">Error</div>
+      <div style="border-radius: 6px; overflow: hidden; border: 1px solid var(--negative); margin-top:0.5rem;">
+        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; padding:0.2rem 0.6rem; background: var(--negative); color:var(--background);">Error</div>
         <pre class="prompt-pre">{{.ToolError}}</pre>
       </div>
       {{else}}
@@ -134,17 +134,17 @@
 
 <style>
   .prompt-entry { border: 1px solid var(--pico-muted-border-color); border-radius: 6px; margin-bottom: 0.75rem; overflow: hidden; }
-  .prompt-entry-llm { border-left: 4px solid #3b82f6; }
-  .prompt-entry-tool { border-left: 4px solid #d97706; }
+  .prompt-entry-llm { border-left: 4px solid var(--accent); }
+  .prompt-entry-tool { border-left: 4px solid var(--warning); }
   .prompt-entry > summary { list-style: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1rem; background: var(--pico-card-sectionning-background-color); cursor: pointer; font-size: 0.88rem; }
   .prompt-entry > summary::-webkit-details-marker { display: none; }
   .prompt-entry[open] > summary { border-bottom: 1px solid var(--pico-muted-border-color); }
-  .prompt-badge-round    { background: var(--pico-primary); color: #fff; border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
-  .prompt-badge-rag-ok   { background: #059669; color: #fff; border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
-  .prompt-badge-rag-warn { background: #d97706; color: #fff; border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
-  .prompt-badge-rag-err  { background: #dc2626; color: #fff; border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; cursor: help; }
+  .prompt-badge-round    { background: var(--pico-primary); color: var(--on-accent); border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
+  .prompt-badge-rag-ok   { background: var(--positive); color: var(--background); border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
+  .prompt-badge-rag-warn { background: var(--warning); color: var(--background); border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; }
+  .prompt-badge-rag-err  { background: var(--negative); color: var(--background); border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 700; cursor: help; }
   .prompt-model { font-weight: 600; font-size: 0.85rem; }
-  .prompt-timing { color: #059669; font-weight: 500; font-size: 0.8rem; }
+  .prompt-timing { color: var(--positive); font-weight: 500; font-size: 0.8rem; }
   .prompt-ts { color: var(--pico-muted-color); font-size: 0.78rem; }
   .prompt-question { font-style: italic; color: var(--pico-muted-color); font-size: 0.84rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .prompt-messages { padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -152,13 +152,13 @@
   .prompt-msg-role { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.2rem 0.6rem; }
   .prompt-msg-content { padding: 0.4rem 0.6rem; }
   .prompt-pre { margin: 0; padding: 0.5rem 0.6rem; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; background: transparent; border: none; max-height: 400px; overflow-y: auto; }
-  .prompt-msg-system .prompt-msg-role  { background: #6b7280; color: #fff; }
-  .prompt-msg-system  { border: 1px solid #d1d5db; }
-  .prompt-msg-user .prompt-msg-role    { background: var(--pico-primary); color: #fff; }
+  .prompt-msg-system .prompt-msg-role  { background: var(--muted); color: var(--background); }
+  .prompt-msg-system  { border: 1px solid var(--separator); }
+  .prompt-msg-user .prompt-msg-role    { background: var(--pico-primary); color: var(--on-accent); }
   .prompt-msg-user    { border: 1px solid var(--pico-primary-border); }
-  .prompt-msg-assistant .prompt-msg-role { background: #059669; color: #fff; }
-  .prompt-msg-assistant { border: 1px solid #a7f3d0; }
-  .prompt-msg-tool .prompt-msg-role    { background: #d97706; color: #fff; }
-  .prompt-msg-tool    { border: 1px solid #fde68a; }
+  .prompt-msg-assistant .prompt-msg-role { background: var(--positive); color: var(--background); }
+  .prompt-msg-assistant { border: 1px solid var(--separator); }
+  .prompt-msg-tool .prompt-msg-role    { background: var(--warning); color: var(--background); }
+  .prompt-msg-tool    { border: 1px solid var(--separator); }
 </style>
 {{end}}

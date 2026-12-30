@@ -1,39 +1,69 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login — paperless-aissist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
-    :root, [data-theme="dark"] {
-      --app-bg:       #111318;
-      --app-surface:  #191c24;
-      --app-border:   #262b38;
-      --app-amber:    #f5a623;
-      --app-amber-glow: rgba(245, 166, 35, 0.20);
-      --pico-background-color: var(--app-bg);
-      --pico-card-background-color: var(--app-surface);
-      --pico-card-border-color: var(--app-border);
-      --pico-primary: var(--app-amber);
-      --pico-primary-hover: #e09515;
-      --pico-primary-focus: var(--app-amber-glow);
-      --pico-primary-inverse: #111318;
-      --pico-primary-background: var(--app-amber);
-      --pico-form-element-background-color: var(--app-surface);
-      --pico-form-element-border-color: var(--app-border);
-      --pico-form-element-active-border-color: var(--app-amber);
-      --pico-form-element-focus-color: var(--app-amber);
-      --pico-font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    /* ── Tokens (Steinberg Apps design system) ── */
+    :root {
+      color-scheme: light dark;
+      --background: #f4ede1; --surface: #fbf7ef; --sunken: #efe6d6; --foreground: #2b2118;
+      --muted: #6f604b; --separator: #e0d4bf; --fill: #e6d9c1;
+      --accent: #a8431f; --on-accent: #ffffff; --accent-tint: rgba(168,67,31,0.12);
+      --positive: #2f6b3a; --negative: #b3261e; --warning: #9a5200;
+      --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-full: 9999px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #17110d; --surface: #1d1612; --sunken: #1d1612; --foreground: #f0e6da;
+        --muted: #a39080; --separator: #2e231b; --fill: #2a1f18;
+        --accent: #e0714a; --on-accent: #1a0f09; --accent-tint: rgba(224,113,74,0.18);
+        --positive: #6fcf84; --negative: #ff7a6e; --warning: #f0a53a;
+      }
+    }
+    :root {
+      /* PicoCSS bridge */
+      --pico-font-family: var(--font-sans);
+      --pico-background-color: var(--background);
+      --pico-color: var(--foreground);
+      --pico-muted-color: var(--muted);
+      --pico-muted-border-color: var(--separator);
+      --pico-primary: var(--accent);
+      --pico-primary-hover: var(--accent);
+      --pico-primary-focus: var(--accent-tint);
+      --pico-primary-inverse: var(--on-accent);
+      --pico-primary-background: var(--accent);
+      --pico-primary-hover-background: var(--accent);
+      --pico-primary-border: var(--accent);
+      --pico-primary-underline: var(--accent);
+      --pico-border-radius: var(--radius-md);
+      --pico-card-background-color: var(--surface);
+      --pico-card-border-color: var(--separator);
+      --pico-card-sectioning-background-color: var(--fill);
+      --pico-card-sectionning-background-color: var(--fill);
+      --pico-form-element-background-color: var(--surface);
+      --pico-form-element-border-color: var(--separator);
+      --pico-form-element-active-border-color: var(--accent);
+      --pico-form-element-focus-color: var(--accent);
+      --pico-form-element-color: var(--foreground);
+      --pico-form-element-placeholder-color: var(--muted);
+      --pico-switch-background-color: var(--separator);
+      --pico-switch-checked-background-color: var(--accent);
+      --pico-table-border-color: var(--separator);
+      --pico-ins-color: var(--positive);
+      --pico-del-color: var(--negative);
+      --pico-code-background-color: var(--sunken);
     }
     body {
       display: flex; align-items: center; justify-content: center;
       min-height: 100vh;
-      background: var(--app-bg);
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      background: var(--background);
+      font-family: var(--font-sans);
     }
     main { width: 100%; max-width: 360px; padding: 2rem; }
     .brand { margin-bottom: 2rem; }
@@ -41,17 +71,17 @@
       font-size: 1.3rem; margin: 0 0 0.2rem;
       font-weight: 700; letter-spacing: 0.01em;
     }
-    .brand h1 strong { color: var(--app-amber); }
+    .brand h1 strong { color: var(--accent); }
     .brand p {
       color: var(--pico-muted-color);
       font-size: 0.8rem; margin: 0;
       text-transform: uppercase; letter-spacing: 0.08em;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
     }
     .error {
-      background: rgba(239, 68, 68, 0.12);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: color-mix(in srgb, var(--negative) 12%, transparent);
+      color: var(--negative);
+      border: 1px solid color-mix(in srgb, var(--negative) 30%, transparent);
       padding: 0.5rem 1rem; border-radius: 6px;
       margin-bottom: 1rem; font-size: 0.9rem;
     }
