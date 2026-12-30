@@ -196,11 +196,24 @@ func (idx *Indexer) Query(
 			})
 		}
 	}
-	perf.TotalMs = float64(time.Since(start).Milliseconds())
 
 	if answer == "" {
-		answer = "Could not generate an answer."
+		status("Composing answer…")
+		fa, rp, faErr := finalAnswer(oc, chatModel, messages)
+		if faErr != nil {
+			logger.Warn("RAG: final answer without tools failed", faErr.Error())
+			answer = "Could not generate an answer."
+		} else {
+			answer = fa
+			perf.LLMRounds++
+			if rp != nil {
+				perf.GeneratedTokens += rp.GeneratedTokens
+				perf.PromptTokens = rp.PromptTokens
+				perf.TokensPerSec = rp.TokensPerSec
+			}
+		}
 	}
+	perf.TotalMs = float64(time.Since(start).Milliseconds())
 
 	updatedHistory := append(history,
 		types.ConversationMessage{Role: "user", Content: question},
