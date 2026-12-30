@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"html/template"
@@ -33,6 +34,9 @@ import (
 )
 
 var authManager *auth.Manager
+
+// proxyAuth is true when authentication is delegated to a reverse proxy.
+var proxyAuth bool
 var appVersion = "dev"
 
 func SetVersion(v string) { appVersion = v }
@@ -177,20 +181,30 @@ func pageTmpl(page string) *template.Template {
 	))
 }
 
-func NewRouter(am *auth.Manager, mcpToken string) http.Handler {
+// NewRouter builds the router. Exactly one of am (local login) and proxy
+// (trusted reverse-proxy headers, e.g. Authelia) must be non-nil.
+func NewRouter(am *auth.Manager, proxy *auth.ProxyConfig, mcpToken string) (http.Handler, error) {
+	if (am == nil) == (proxy == nil) {
+		return nil, errors.New("NewRouter: exactly one of auth manager and proxy config must be set")
+	}
 	authManager = am
+	proxyAuth = proxy != nil
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(am.Middleware)
+	if proxy != nil {
+		r.Use(proxy.Middleware)
+	} else {
+		r.Use(am.Middleware)
 
-	// Auth routes (public)
-	r.Get("/setup", handleSetupPage)
-	r.Post("/setup", handleSetupForm)
-	r.Get("/login", handleLoginPage)
-	r.Post("/login", handleLoginForm)
-	r.Post("/logout", handleLogout)
+		// Auth routes (public); not mounted in proxy mode
+		r.Get("/setup", handleSetupPage)
+		r.Post("/setup", handleSetupForm)
+		r.Get("/login", handleLoginPage)
+		r.Post("/login", handleLoginForm)
+		r.Post("/logout", handleLogout)
+	}
 
 	// MCP endpoint — only mounted when MCP_API_TOKEN is configured
 	if mcpToken != "" {
@@ -248,7 +262,7 @@ func NewRouter(am *auth.Manager, mcpToken string) http.Handler {
 	r.Post("/ui/test/compare", handleTestCompare)
 	r.Post("/ui/test/apply-variant", handleApplyVariant)
 
-	return r
+	return r, nil
 }
 
 // ── Template rendering helpers ──────────────────────────────────────────────
@@ -259,10 +273,12 @@ type pageData struct {
 	Flash      string
 	Error      string
 	Version    string
+	ProxyAuth  bool
 }
 
 func render(w http.ResponseWriter, page string, d pageData) {
 	d.Version = appVersion
+	d.ProxyAuth = proxyAuth
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := pageTmpl(page).ExecuteTemplate(w, "layout.html", d); err != nil {
 		http.Error(w, err.Error(), 500)

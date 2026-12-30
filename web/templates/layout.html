@@ -400,9 +400,11 @@
       </a>
     </nav>
     <div class="sidebar-footer">
+      {{if not .ProxyAuth}}
       <form method="POST" action="/logout" style="margin:0 0 0.5rem">
         <button type="submit">Sign out</button>
       </form>
+      {{end}}
       <div class="sidebar-version">{{.Version}}</div>
     </div>
   </aside>

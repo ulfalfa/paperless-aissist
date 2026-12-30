@@ -13,6 +13,7 @@ import (
 	"github.com/mark3labs/mcp-go/server"
 	"github.com/ulf/paperless-aissist/internal/config"
 	"github.com/ulf/paperless-aissist/internal/imageconv"
+	"github.com/ulf/paperless-aissist/internal/openai"
 	"github.com/ulf/paperless-aissist/internal/paperless"
 	"github.com/ulf/paperless-aissist/internal/rag"
 	"github.com/ulf/paperless-aissist/internal/tools"
@@ -182,7 +183,8 @@ func NewHTTPHandler() http.Handler {
 
 	// search_documents (unified: semantic by default, keyword with semantic=false)
 	s.AddTool(mcpsdk.NewTool("search_documents",
-		mcpsdk.WithDescription("Search the document archive. Uses semantic (vector) search by default — finds documents by meaning, not just exact words. "+
+		mcpsdk.WithDescription("Search the document archive. By default a hybrid search: vector similarity (by meaning) combined with keyword search, weak matches dropped. "+
+			"Results contain excerpts (snippet); call get_document for the full text. "+
 			"Infer the document type in your query for best results (e.g. 'Überweisung Müller Kontoauszug' instead of just 'Müller'). "+
 			"Use sort_by='date' for 'latest/newest X' questions. "+
 			"Set semantic=false for exact keyword or title matching."),
@@ -208,7 +210,9 @@ func NewHTTPHandler() http.Handler {
 				return mcpsdk.NewToolResultError("RAG index not initialized — semantic search unavailable"), nil
 			}
 			cfg, _ := config.Load()
-			results, err := idx.SearchText(ctx, cfg.OpenAIBaseURL, cfg.EmbedModel, cfg.OpenAIAPIKey, query, maxResults, sortBy)
+			oc := openai.New(cfg.OpenAIBaseURL, "", cfg.OpenAIAPIKey)
+			pc := paperless.New(cfg.PaperlessURL, cfg.PaperlessToken, cfg.StrictMetadata)
+			results, err := idx.SearchText(ctx, oc, pc, cfg.EmbedModel, query, maxResults, sortBy)
 			if err != nil {
 				return mcpsdk.NewToolResultError(err.Error()), nil
 			}

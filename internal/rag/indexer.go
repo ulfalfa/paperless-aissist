@@ -3,7 +3,6 @@ package rag
 import (
 	"context"
 	"fmt"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -256,47 +255,29 @@ type SearchResult struct {
 	Snippet string  `json:"snippet"`
 }
 
-// SearchText embeds query and returns the top-k most similar documents.
-// sortBy: "relevance" (default) sorts by cosine similarity; "date" re-sorts by Created descending.
-func (idx *Indexer) SearchText(ctx context.Context, baseURL, embedModel, apiKey, query string, k int, sortBy string) ([]SearchResult, error) {
-	oc := openai.New(baseURL, "", apiKey)
-	emb, err := oc.Embed(embedModel, query)
+// SearchText runs the hybrid search (vector + keyword, fused via RRF, filtered by
+// minSimilarity) and returns results with excerpts. Score is the cosine
+// similarity, 0 for keyword-only hits.
+// sortBy: "relevance" (default) keeps the fused order; "date" sorts by Created descending.
+func (idx *Indexer) SearchText(ctx context.Context, oc *openai.Client, pc *paperless.Client, embedModel, query string, k int, sortBy string) ([]SearchResult, error) {
+	hits, err := idx.hybridSearch(ctx, oc, pc, embedModel, query, k, sortBy)
 	if err != nil {
-		return nil, fmt.Errorf("embed query: %w", err)
+		return nil, err
 	}
-	hits, err := idx.store.Search(ctx, emb, k)
-	if err != nil {
-		return nil, fmt.Errorf("vector search: %w", err)
-	}
+	return hitsToResults(hits, query), nil
+}
+
+// hitsToResults maps hits to the MCP result shape with excerpts.
+func hitsToResults(hits []hit, query string) []SearchResult {
 	results := make([]SearchResult, 0, len(hits))
 	for _, h := range hits {
-		id, _ := strconv.Atoi(h.ID)
-		snippet := h.Content
-		if len(snippet) > 400 {
-			snippet = snippet[:400] + "…"
-		}
 		results = append(results, SearchResult{
-			DocID:   id,
-			Title:   h.Metadata["title"],
-			Created: h.Metadata["created"],
+			DocID:   h.ID,
+			Title:   h.Title,
+			Created: h.Created,
 			Score:   float64(h.Similarity),
-			Snippet: snippet,
+			Snippet: buildSnippet(h.Content, query, snippetRunes),
 		})
 	}
-	if sortBy == "date" {
-		sort.SliceStable(results, func(i, j int) bool {
-			ci, cj := results[i].Created, results[j].Created
-			if ci == "" && cj == "" {
-				return false
-			}
-			if ci == "" {
-				return false // empty dates go to the end
-			}
-			if cj == "" {
-				return true
-			}
-			return ci > cj // lexicographic descending works for ISO dates
-		})
-	}
-	return results, nil
+	return results
 }
