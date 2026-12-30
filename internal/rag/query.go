@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -149,47 +148,24 @@ func (idx *Indexer) Query(
 					args.MaxDocs = 10
 				}
 
-				emb, embedErr := oc.Embed(embedModel, args.Query)
-				if embedErr != nil {
-					text = fmt.Sprintf("error embedding query: %v", embedErr)
-					errStr = embedErr.Error()
+				hits, searchErr := idx.hybridSearch(oc, pc, embedModel, args.Query, args.MaxDocs, args.SortBy)
+				if searchErr != nil {
+					text = fmt.Sprintf("error searching index: %v", searchErr)
+					errStr = searchErr.Error()
+				} else if len(hits) == 0 {
+					text = "No relevant documents found for this query. Do not retry with similar queries."
 				} else {
-					results, searchErr := idx.store.Search(context.Background(), emb, args.MaxDocs)
-					if searchErr != nil {
-						text = fmt.Sprintf("error searching index: %v", searchErr)
-						errStr = searchErr.Error()
-					} else if len(results) == 0 {
-						text = "No documents found for this query."
-					} else {
-						if args.SortBy == "date" {
-							sort.SliceStable(results, func(i, j int) bool {
-								ci, cj := results[i].Metadata["created"], results[j].Metadata["created"]
-								if ci == "" && cj == "" {
-									return false
-								}
-								if ci == "" {
-									return false
-								}
-								if cj == "" {
-									return true
-								}
-								return ci > cj
-							})
-						}
-						var parts []string
-						for _, r := range results {
-							title := r.Metadata["title"]
-							docID, _ := strconv.Atoi(r.ID)
-							parts = append(parts, fmt.Sprintf("[ID:%d] %s\n%s", docID, title, r.Content))
-							sources = appendUniqueSources(sources, []types.ChatSource{{
-								ID:           docID,
-								Title:        title,
-								ScorePercent: int(r.Similarity * 100),
-								PaperlessURL: strings.TrimRight(paperlessBaseURL, "/") + fmt.Sprintf("/documents/%d/details", docID),
-							}})
-						}
-						text = strings.Join(parts, "\n\n")
+					parts := make([]string, 0, len(hits))
+					for _, h := range hits {
+						parts = append(parts, fmt.Sprintf("[ID:%d] %s\n%s", h.ID, h.Title, buildSnippet(h.Content, args.Query, snippetRunes)))
+						sources = appendUniqueSources(sources, []types.ChatSource{{
+							ID:           h.ID,
+							Title:        h.Title,
+							ScorePercent: int(h.Similarity * 100),
+							PaperlessURL: strings.TrimRight(paperlessBaseURL, "/") + fmt.Sprintf("/documents/%d/details", h.ID),
+						}})
 					}
+					text = strings.Join(parts, "\n\n")
 				}
 				ragMeta["rag_query"] = args.Query
 				ragMeta["rag_count"] = strconv.Itoa(len(sources))
@@ -248,7 +224,8 @@ func buildTools() []openai.ChatTool {
 					"insurance implies 'Police' or 'Rechnung', employment implies 'Arbeitsvertrag' or 'Zeugnis'. " +
 					"Include the inferred document type AND any person/company names in the query string. " +
 					"Example: for 'Wann habe ich an Müller überwiesen?' use query 'Überweisung Müller Kontoauszug'. " +
-					"Default sort is by content similarity. Use sort_by='date' for 'aktuellste/letzte/neueste X' questions — re-sorts the top results by document creation date (newest first). " +
+					"Combines vector similarity with keyword search; results are excerpts — call get_document for the full text. " +
+					"Default sort is by relevance. Use sort_by='date' for 'aktuellste/letzte/neueste X' questions — re-sorts the top results by document creation date (newest first). " +
 					"Do NOT call this if pinned documents in the system prompt already cover the topic.",
 				Parameters: json.RawMessage(`{
 					"type": "object",
@@ -495,4 +472,39 @@ func appendUniqueSources(existing, extra []types.ChatSource) []types.ChatSource 
 		}
 	}
 	return existing
+}
+
+// hybridSearch runs vector search (filtered by minSimilarity) and paperless
+// keyword search, fuses both rankings with RRF and optionally re-sorts by date.
+// A keyword-search failure degrades to vector-only and is logged.
+func (idx *Indexer) hybridSearch(oc *openai.Client, pc *paperless.Client, embedModel, query string, limit int, sortBy string) ([]hit, error) {
+	emb, err := oc.Embed(embedModel, query)
+	if err != nil {
+		return nil, fmt.Errorf("embed query: %w", err)
+	}
+	results, err := idx.store.Search(context.Background(), emb, limit)
+	if err != nil {
+		return nil, fmt.Errorf("vector search: %w", err)
+	}
+	vecHits := make([]hit, 0, len(results))
+	for _, r := range results {
+		id, _ := strconv.Atoi(r.ID)
+		vecHits = append(vecHits, hit{ID: id, Title: r.Metadata["title"], Content: r.Content, Created: r.Metadata["created"], Similarity: r.Similarity})
+	}
+	vecHits = filterBySimilarity(vecHits, minSimilarity)
+
+	var kwHits []hit
+	docs, kwErr := pc.SearchDocuments(query, limit)
+	if kwErr != nil {
+		logger.Warn("RAG: keyword search failed, using vector results only", kwErr.Error())
+	}
+	for _, d := range docs {
+		kwHits = append(kwHits, hit{ID: d.ID, Title: d.Title, Content: d.Content, Created: d.Created})
+	}
+
+	fused := fuseRRF(limit, vecHits, kwHits)
+	if sortBy == "date" {
+		sortByCreatedDesc(fused)
+	}
+	return fused, nil
 }
