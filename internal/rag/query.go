@@ -148,6 +148,11 @@ func (idx *Indexer) Query(
 					args.MaxDocs = 10
 				}
 
+				if rewritten, rwErr := rewriteQuery(oc, chatModel, history, question, args.Query); rwErr != nil {
+					logger.Warn("RAG: query rewrite failed, using original query", rwErr.Error())
+				} else {
+					args.Query = rewritten
+				}
 				hits, searchErr := idx.hybridSearch(oc, pc, embedModel, args.Query, args.MaxDocs, args.SortBy)
 				if searchErr != nil {
 					text = fmt.Sprintf("error searching index: %v", searchErr)
@@ -191,11 +196,24 @@ func (idx *Indexer) Query(
 			})
 		}
 	}
-	perf.TotalMs = float64(time.Since(start).Milliseconds())
 
 	if answer == "" {
-		answer = "Could not generate an answer."
+		status("Composing answer…")
+		fa, rp, faErr := finalAnswer(oc, chatModel, messages)
+		if faErr != nil {
+			logger.Warn("RAG: final answer without tools failed", faErr.Error())
+			answer = "Could not generate an answer."
+		} else {
+			answer = fa
+			perf.LLMRounds++
+			if rp != nil {
+				perf.GeneratedTokens += rp.GeneratedTokens
+				perf.PromptTokens = rp.PromptTokens
+				perf.TokensPerSec = rp.TokensPerSec
+			}
+		}
 	}
+	perf.TotalMs = float64(time.Since(start).Milliseconds())
 
 	updatedHistory := append(history,
 		types.ConversationMessage{Role: "user", Content: question},
