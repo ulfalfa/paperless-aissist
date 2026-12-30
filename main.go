@@ -88,14 +88,18 @@ func runServer() {
 		promptlog.Init(cfg.IndexPath)
 		logger.Info("Prompt logging enabled", cfg.IndexPath+"/prompts.jsonl")
 	}
-	am, err := auth.New(cfg.IndexPath + "/credentials.json")
+	am, proxy, err := initAuth(cfg.IndexPath)
 	if err != nil {
 		log.Fatal("auth init:", err)
 	}
 	logger.Info("Server starting", "port "+cfg.Port)
 	log.Printf("paperless-aissist listening on :%s", cfg.Port)
 	web.SetVersion(version)
-	if err := http.ListenAndServe(":"+cfg.Port, web.NewRouter(am, cfg.MCPToken)); err != nil {
+	router, err := web.NewRouter(am, proxy, cfg.MCPToken)
+	if err != nil {
+		log.Fatal("router:", err)
+	}
+	if err := http.ListenAndServe(":"+cfg.Port, router); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -216,4 +220,32 @@ func namesOf(items []types.PaperlessItem) []string {
 		names[i] = item.Name
 	}
 	return names
+}
+
+// initAuth selects the web UI auth mode from AUTH_MODE: "" or "local" (own
+// login, credentials file) or "proxy" (trusted reverse-proxy headers).
+// Exactly one of the returned manager and proxy config is non-nil.
+func initAuth(indexPath string) (*auth.Manager, *auth.ProxyConfig, error) {
+	switch mode := os.Getenv("AUTH_MODE"); mode {
+	case "", "local":
+		am, err := auth.New(indexPath + "/credentials.json")
+		return am, nil, err
+	case "proxy":
+		proxy, err := auth.ParseProxyConfig(
+			envOr("AUTH_PROXY_USER_HEADER", "Remote-User"),
+			envOr("AUTH_PROXY_GROUPS_HEADER", "Remote-Groups"),
+			os.Getenv("AUTH_PROXY_REQUIRED_GROUP"),
+			os.Getenv("TRUSTED_PROXIES"),
+		)
+		return nil, proxy, err
+	default:
+		return nil, nil, fmt.Errorf("unknown AUTH_MODE %q (use \"local\" or \"proxy\")", mode)
+	}
+}
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
 }
