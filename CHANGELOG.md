@@ -1,3 +1,16 @@
+# [0.32.0](https://github.com/ulfalfa/paperless-aissist/compare/v0.31.2...v0.32.0) (2026-12-30)
+
+### Bug Fixes
+
+* **rag:** answer without tools when the tool-call limit is reached ([3913214](https://github.com/ulfalfa/paperless-aissist/commit/3913214c40debb903f1c463cbffb6ee0ed404790))
+
+### Features
+
+* **auth:** add proxy auth mode for Authelia and other forward-auth proxies ([b79f455](https://github.com/ulfalfa/paperless-aissist/commit/b79f4554a9168e4e525a1b6714963d93d4802d12))
+* **mcp:** use hybrid search in search_documents ([0473759](https://github.com/ulfalfa/paperless-aissist/commit/0473759f1fb42b46087434d64134c366a2a6366d))
+* **rag:** hybrid search with similarity threshold and snippets ([e692143](https://github.com/ulfalfa/paperless-aissist/commit/e692143590c2feacc5f7516dfc150cb0e80d9071))
+* **rag:** rewrite search queries into standalone queries on follow-ups ([8a645f1](https://github.com/ulfalfa/paperless-aissist/commit/8a645f14551ebcef2bfbbfe1ee9deef1191a0a5d))
+
 ## [0.31.2](https://github.com/ulfalfa/paperless-aissist/compare/v0.31.1...v0.31.2) (2026-10-24)
 
 
