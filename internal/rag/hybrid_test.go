@@ -57,3 +57,23 @@ func TestBuildSnippet(t *testing.T) {
 		t.Fatalf("unexpected no-match snippet: %q", noMatch)
 	}
 }
+
+func TestHitsToResults(t *testing.T) {
+	hits := []hit{
+		{ID: 7, Title: "A", Created: "2024-02-01", Content: "kurzer Text", Similarity: 0.8},
+		{ID: 9, Title: "B", Content: "nur Keyword"},
+	}
+	got := hitsToResults(hits, "text")
+	if len(got) != 2 {
+		t.Fatalf("want 2 results, got %d", len(got))
+	}
+	if got[0].DocID != 7 || got[0].Snippet != "kurzer Text" || got[0].Created != "2024-02-01" {
+		t.Fatalf("unexpected first result: %+v", got[0])
+	}
+	if got[1].Score != 0 {
+		t.Fatalf("keyword-only hit must have score 0, got %v", got[1].Score)
+	}
+	if out := hitsToResults(nil, "x"); out == nil || len(out) != 0 {
+		t.Fatalf("empty input must give empty non-nil slice, got %#v", out)
+	}
+}
